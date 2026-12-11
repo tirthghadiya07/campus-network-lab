@@ -1,0 +1,22 @@
+interface gigabitEthernet0/0
+ ip address 10.0.23.2 255.255.255.252
+ no shutdown
+interface gigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+
+interface gigabitEthernet0/0
+ ip nat inside
+interface gigabitEthernet0/1
+ ip nat outside
+
+ip access-list standard NAT_INSIDE
+ permit 192.168.0.0 0.0.255.255
+
+ip nat inside source list NAT_INSIDE interface gigabitEthernet0/1 overload
+
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+
+router ospf 1
+ network 10.0.23.0 0.0.0.3 area 0
+ default-information originate
